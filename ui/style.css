@@ -1,0 +1,179 @@
+body {
+    background-color: #191a2d;
+    font-family: "Roboto", sans-serif;
+}
+
+.main {
+    position: absolute;
+    width: 90%;
+    margin-top: 40px;
+    height: calc(100% - 70px);
+    left: 50%;
+    top: 47%;
+    transform: translate(-50%, -50%);
+}
+
+.main > * {
+    position: relative;
+    display: inline-block;
+}
+
+.search {
+    background-color: #282b3d;
+    width: 100%;
+    height: 115px;
+    border-radius: 15px;
+}
+
+.search > input {
+    position: relative;
+    display: inline-block;
+    width: calc(100% - 50px);
+    left: 50%;
+    transform: translateX(-50%);
+    top: 20px;
+    height: 35px;
+    border-radius: 10px;
+    padding-left: 15px;
+    border: none;
+    background-color: #3e4258;
+    color: white;
+    outline: none;
+}
+
+.search > input::placeholder {
+    opacity: 1;
+    color: #8f93a8;
+}
+
+.search > .tools {
+    position: relative;
+    display: inline-block;
+    margin-top: 35px;
+    margin-left: 17px;
+}
+
+.search > .tools > button {
+    height: 30px;
+    border: none;
+    background-color: #3c3f53;
+    color: white;
+    border-radius: 10px;
+    font-size: 75%;
+    padding-left: 15px;
+    padding-right: 15px;
+    cursor: pointer;
+}
+
+.search > .tools > button > i {
+    padding-right: 5px;
+}
+
+.title {
+    color: white;
+    padding-left: 5px;
+    font-size: 90%;
+    font-weight: 400;
+    padding-bottom: 10px;
+}
+
+.host {
+    position: relative;
+    display: inline-block;
+    width: 280px;
+    height: 60px;
+    background-color: #282b3d;
+    border-radius: 15px;
+    margin-left: 5px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.host > img {
+    position: relative;
+    height: 40px;
+    border-radius: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10px;
+}
+
+.host > div {
+    position: absolute;
+    left: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 85%;
+    color: white;
+}
+
+.host > div > .info {
+    font-size: 80%;
+    opacity: .7;
+}
+
+.servers {
+    position: relative;
+    display: inline-block;
+    margin-left: -5px;
+}
+
+.upbar {
+    position: absolute;
+    width: 90%;
+    top: 5px;
+    height: 45px;
+    left: 50%;
+    margin-left: -5px;
+    transform: translateX(-50%);
+}
+
+.upbar > button {
+    position: relative;
+    display: inline-block;
+    height: 70%;
+    top: 50%;
+    transform: translateY(-50%);
+    border-radius: 10px;
+    color: white;
+    border: none;
+    background-color: #242538;
+    font-size: 80%;
+    padding-left: 10px;
+    padding-right: 10px;
+    cursor: pointer;
+    margin-left: 5px;
+}
+
+.upbar > button.home {
+    padding-left: 15px;
+    padding-right: 15px;
+}
+
+.upbar > button > .icon {
+    padding-right: 7px;
+}
+
+.upbar > button.active {
+    background-color: #303144;
+}
+
+.upbar > button > * {
+    vertical-align: middle;
+}
+
+.upbar > button > img {
+    height: 70%;
+    border-radius: 5px;
+    margin-right: 5px;
+}
+
+.upbar > button > .close {
+    margin-left: 5px;
+    font-size: 130%;
+    opacity: .5;
+}
+
+#get-me {
+    color: #2293fd;
+}

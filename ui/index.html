@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <div class="upbar">
+        <button class="tab home active"><i class="bi bi-box-fill icon"></i> Мои профили</button>
+        <button class="tab"><img src="img/debian.png"> роутер <i class="bi bi-x close"></i></button>
+    </div>
+
+    <div class="main">
+        <div class="search">
+            <input type="text" placeholder="Найти профиль сервера..."><br>
+            <div class="tools">
+                <button id="new-host"><i class="bi bi-plus-lg"></i> Добавить хост</button>
+                <button id="get-me"><i class="bi bi-gear-fill"></i> Синхронизация</button>
+            </div>
+        </div>
+        <br><br><br>
+        <span class="title">Профили серверов</span>
+        <br>
+
+        <div class="servers">
+            <div class="host">
+                <img src="img/debian.png">
+                <div>
+                    <span class="name">роутер</span><br>
+                    <span class="info">ssh, root</span>
+                </div>
+            </div>
+
+            <div class="host">
+                <img src="img/debian.png">
+                <div>
+                    <span class="name">роутер</span><br>
+                    <span class="info">ssh, root</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
