@@ -1,52 +1,268 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" integrity="sha384-Bk5cbLkZQ5raZ0+H2/+VbfYx3WpvxvQK4zqXZr7sYODuaX7bKXoSOnipQxkaS8sv" crossorigin="anonymous">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <div class="upbar">
-        <button class="tab home active"><i class="bi bi-box-fill icon"></i> Мои профили</button>
-        <button class="tab"><img src="img/debian.png"> роутер <i class="bi bi-x close"></i></button>
-    </div>
-
-    <div class="main">
-        <div class="search">
-            <input type="text" placeholder="Найти профиль сервера..."><br>
-            <div class="tools">
-                <button id="new-host"><i class="bi bi-plus-lg"></i> Добавить хост</button>
-                <button id="get-me"><i class="bi bi-gear-fill"></i> Синхронизация</button>
-            </div>
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="dark" />
+        <title>Openus</title>
+        <link rel="stylesheet" href="vendor/xterm.css" />
+        <link rel="stylesheet" href="style.css" />
+        <link rel="stylesheet" href="styles/dialogs.css" />
+        <link rel="stylesheet" href="styles/sessions.css" />
+        <link rel="stylesheet" href="styles/files.css" />
+        <script defer src="vendor/xterm.js"></script>
+        <script defer src="vendor/addon-fit.js"></script>
+        <script type="module" src="app.js"></script>
+    </head>
+    <body>
+        <div id="tabs" class="upbar" role="tablist" aria-label="Открытые вкладки">
+            <buttonаа
+                id="tab-home"
+                class="tab home active"
+                role="tab"
+                aria-selected="true"
+                aria-controls="panel-home"
+                data-tab="home"
+            >
+                <span class="icon" data-icon="box"></span>Мои профили
+            </button>
         </div>
-        <br><br><br>
-        <span class="title">Профили серверов</span>
-        <br>
-
-        <div class="servers">
-            <div class="host">
-                <img src="img/debian.png">
-                <div>
-                    <span class="name">роутер</span><br>
-                    <span class="info">ssh, root</span>
+        <main id="panels">
+            <section id="panel-home" class="main panel" role="tabpanel" aria-labelledby="tab-home">
+                <div class="search">
+                    <input
+                        id="search"
+                        type="search"
+                        placeholder="Найти профиль сервера..."
+                        aria-label="Найти профиль сервера"
+                        autocomplete="off"
+                    />
+                    <div class="tools">
+                        <button id="new-host"><span data-icon="plus"></span>Добавить хост</button>
+                        <button id="get-me" disabled title="Синхронизация пока не подключена">
+                            <span data-icon="settings"></span>Синхронизация
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="host">
-                <img src="img/debian.png">
-                <div>
-                    <span class="name">роутер</span><br>
-                    <span class="info">ssh, root</span>
+                <h1 class="title">Профили серверов</h1>
+                <div id="servers" class="servers"></div>
+                <p id="empty-state" class="empty-state">
+                    пока ничего нет
+                </p>
+                <p id="no-results" class="empty-state" hidden>Профили не найдены.</p>
+                <div id="profiles-error" class="profiles-error" role="alert" hidden>
+                    Не удалось загрузить профили.
+                    <button id="profiles-retry" class="button secondary">Повторить</button>
                 </div>
-            </div>
+            </section>
+        </main>
+        <div id="context-menu" class="context-menu" role="menu" hidden>
+            <div class="menu-caption" id="menu-name"></div>
+            <button role="menuitem" data-action="ssh">
+                <span data-icon="terminal"></span>Подключиться по SSH<span class="menu-key">↵</span>
+            </button>
+            <button role="menuitem" data-action="sftp">
+                <span data-icon="folder"></span>Подключиться по SFTP
+            </button>
+            <div class="menu-divider"></div>
+            <button role="menuitem" data-action="edit">
+                <span data-icon="edit"></span>Редактировать
+            </button>
+            <button role="menuitem" data-action="delete" class="danger-text">
+                <span data-icon="trash"></span>Удалить профиль
+            </button>
         </div>
-    </div>
+        <dialog id="add-window" class="modal">
+            <form id="host-form">
+                <div class="title modal-heading">
+                    <h2 id="host-dialog-title">Создание профиля</h2>
+                    <button
+                        type="button"
+                        class="icon-button modal-close"
+                        aria-label="Закрыть"
+                        data-icon="x"
+                    ></button>
+                </div>
+                <label
+                    >Название профиля<input
+                        name="name"
+                        placeholder="Очень важный сервер"
+                        maxlength="80"
+                        required
+                        autocomplete="off"
+                /></label>
+                <div class="form-row address-row">
+                    <label
+                        >Адрес хоста<input
+                            name="host"
+                            placeholder="1.2.3.4 или example.com"
+                            maxlength="255"
+                            required
+                            spellcheck="false"
+                            autocomplete="off" /></label
+                    ><label
+                        >Порт<input
+                            name="port"
+                            type="number"
+                            value="22"
+                            min="2"
+                            max="65535"
+                            required
+                    /></label>
+                </div>
+                <label
+                    >Пользователь<input
+                        name="username"
+                        placeholder="root"
+                        value="root"
+                        maxlength="255"
+                        required
+                        autocomplete="username"
+                        spellcheck="false"
+                /></label>
+                <fieldset class="auth-selector">
+                    <legend>Способ входа</legend>
+                    <div class="segmented">
+                        <label
+                            ><input type="radio" name="auth" value="password" checked /><span
+                                ><span data-icon="lock"></span>Пароль</span
+                            ></label
+                        ><label
+                            ><input type="radio" name="auth" value="key" /><span
+                                ><span data-icon="key"></span>SSH-ключ</span
+                            ></label
+                        >
+                    </div>
+                </fieldset>
+                <div class="password-fields">
+                    <label
+                        >Пароль<span class="password-wrap"
+                            ><input
+                                name="password"
+                                type="password"
+                                placeholder="Пароль сервера"
+                                autocomplete="new-password" /><button
+                                type="button"
+                                class="show-password icon-button"
+                                aria-label="Показать пароль"
+                                data-icon="eye"
+                            ></button></span
+                    ></label>
+                </div>
+                <div class="key-fields" hidden>
+                    <label class="key-drop"
+                        ><span data-icon="key"></span
+                        ><span class="key-file-label">Выбрать приватный ключ</span
+                        ><span class="key-file-hint">Файл ключа до 128 КБ</span
+                        ><input
+                            name="keyFile"
+                            type="file"
+                            aria-label="Выбрать приватный SSH-ключ" /></label
+                    ><label
+                        >Пароль ключа <span class="optional">если задан</span
+                        ><input
+                            name="passphrase"
+                            type="password"
+                            placeholder="Passphrase"
+                            autocomplete="new-password"
+                    /></label>
+                </div>
+                <p class="form-error" role="alert" hidden></p>
+                <div class="modal-actions">
+                    <button type="button" class="button secondary modal-close">Отмена</button
+                    ><button type="submit" class="button primary" id="save-host">
+                        Создать профиль<span data-icon="arrow-right"></span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="auth-dialog" class="modal compact">
+            <form id="auth-form">
+                <div class="modal-heading">
+                    <button
+                        type="button"
+                        class="icon-button modal-close"
+                        aria-label="Закрыть"
+                        data-icon="x"
+                    ></button>
+                </div>
+                <h2>Вход на сервер</h2>
+                <p id="auth-target" class="modal-description"></p>
+                <div class="password-fields">
+                    <label
+                        >Пароль<span class="password-wrap"
+                            ><input
+                                name="password"
+                                type="password"
+                                placeholder="Пароль сервера"
+                                autocomplete="current-password" /><button
+                                type="button"
+                                class="show-password icon-button"
+                                aria-label="Показать пароль"
+                                data-icon="eye"
+                            ></button></span
+                    ></label>
+                </div>
+                <div class="key-fields" hidden>
+                    <label class="key-drop"
+                        ><span data-icon="key"></span
+                        ><span class="key-file-label">Выбрать приватный ключ</span
+                        ><span class="key-file-hint">Файл ключа до 128 КБ</span
+                        ><input
+                            name="keyFile"
+                            type="file"
+                            aria-label="Выбрать приватный SSH-ключ" /></label
+                    ><label
+                        >Пароль ключа<input
+                            name="passphrase"
+                            type="password"
+                            placeholder="Passphrase"
+                            autocomplete="current-password"
+                    /></label>
+                </div>
+                <p class="form-error" role="alert" hidden></p>
+                <div class="modal-actions">
+                    <button type="button" class="button secondary modal-close">Отмена</button
+                    ><button type="submit" class="button primary">
+                        Подключиться<span data-icon="arrow-right"></span>
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="confirm-dialog" class="modal compact">
+            <form method="dialog">
+                <div class="modal-heading">
+                    <button
+                        type="button"
+                        class="icon-button modal-close"
+                        aria-label="Закрыть"
+                        data-icon="x"
+                    ></button>
+                </div>
+                <h2 id="confirm-title"></h2>
+                <p id="confirm-message" class="modal-description"></p>
+                <code id="confirm-detail" hidden></code>
+                <div class="modal-actions">
+                    <button value="cancel" class="button secondary">Отмена</button
+                    ><button value="confirm" id="confirm-action" class="button primary">
+                        Продолжить
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="prompt-dialog" class="modal compact">
+            <form id="prompt-form">
+                <h2 id="prompt-title"></h2>
+                <label>Имя<input name="value" required maxlength="255" autocomplete="off" /></label>
+                <p class="form-error" role="alert" hidden></p>
+                <div class="modal-actions">
+                    <button type="button" class="button secondary modal-close">Отмена</button
+                    ><button class="button primary" type="submit">Сохранить</button>
+                </div>
+            </form>
+        </dialog>
 
-    <script src="app.js"></script>
-</body>
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+        <noscript>что-то не так с js ((</noscript>
+    </body>
 </html>

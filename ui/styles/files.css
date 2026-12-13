@@ -1,0 +1,243 @@
+.file-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+}
+.file-path {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: #3e4258;
+    color: white;
+    font-family: monospace;
+    font-size: 12px;
+}
+.file-view {
+    flex: 1;
+    min-height: 100px;
+    position: relative;
+    overflow: auto;
+    padding: 0 15px 15px;
+}
+.file-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+}
+.file-table th {
+    padding: 10px 6px;
+    text-align: left;
+    color: #9da2bb;
+    font-weight: 400;
+    font-size: 11px;
+    border-bottom: 1px solid #3e4258;
+}
+.file-table th:first-child {
+    width: 45%;
+}
+.file-table th:nth-child(2) {
+    width: 15%;
+}
+.file-table th:nth-child(3) {
+    width: 25%;
+}
+.file-table th:last-child {
+    width: 15%;
+    text-align: right;
+}
+.file-table td {
+    height: 40px;
+    padding: 0 6px;
+    border-bottom: 1px solid #32364b;
+    color: #c9cde0;
+}
+.file-table tbody tr:hover,
+.file-table tr.selected {
+    background: #35394e;
+}
+.file-table tr.drop-target {
+    outline: 1px dashed #2293fd;
+    background: #253e5d;
+}
+.file-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.file-name > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.file-name svg {
+    flex-shrink: 0;
+    color: #9da2bb;
+}
+.file-name.directory svg {
+    color: #72b6f9;
+}
+.file-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 2px;
+}
+.file-actions .icon-button {
+    width: 24px;
+    height: 24px;
+}
+.file-actions svg {
+    width: 13px;
+    height: 13px;
+}
+.file-placeholder {
+    padding: 40px 10px;
+    color: #9da2bb;
+    text-align: center;
+    font-size: 13px;
+}
+.file-placeholder > svg {
+    width: 25px;
+    height: 25px;
+    margin-bottom: 12px;
+}
+.drop-overlay {
+    position: absolute;
+    inset: 8px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    border: 2px dashed #2293fd;
+    border-radius: 12px;
+    background: #253e5deb;
+    color: #cce5ff;
+    pointer-events: none;
+}
+.drop-overlay svg {
+    width: 30px;
+    height: 30px;
+}
+.transfer-list {
+    max-height: 135px;
+    overflow-y: auto;
+    padding: 6px 15px;
+    border-top: 1px solid #3e4258;
+}
+.transfer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 32px;
+    font-size: 11px;
+}
+.transfer-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.transfer progress {
+    width: 100px;
+    height: 5px;
+    accent-color: #2293fd;
+}
+.transfer progress::-webkit-progress-bar {
+    background: #3e4258;
+    border-radius: 5px;
+}
+.transfer progress::-webkit-progress-value {
+    background: #2293fd;
+    border-radius: 5px;
+}
+.transfer-status {
+    width: 100px;
+    text-align: right;
+    color: #b2b6cb;
+}
+.transfer-status.failed {
+    color: #f08d9b;
+}
+@media (max-width: 650px) {
+    .file-toolbar {
+        gap: 4px;
+        padding: 8px;
+    }
+    .file-toolbar .button {
+        font-size: 0;
+        padding: 0 8px;
+    }
+    .file-table th:nth-child(3),
+    .file-table td:nth-child(3) {
+        display: none;
+    }
+    .file-table th:first-child {
+        width: 55%;
+    }
+    .file-table th:nth-child(2) {
+        width: 20%;
+    }
+    .file-table th:last-child {
+        width: 25%;
+    }
+    .transfer progress {
+        width: 50px;
+    }
+    .transfer-status {
+        width: 70px;
+        font-size: 10px;
+    }
+}
+
+.file-toolbar {
+    padding: 12px 15px;
+    border-bottom: 1px solid var(--border);
+}
+.file-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+}
+.file-actions {
+    opacity: 0;
+    transition: opacity 0.12s;
+}
+tr:hover .file-actions,
+tr:focus-within .file-actions,
+tr.selected .file-actions {
+    opacity: 1;
+}
+.disconnected .file-view {
+    opacity: 0.5;
+}
+.loading-spinner,
+.file-placeholder.loading::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--input);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: loading 0.8s linear infinite;
+}
+@keyframes loading {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (hover: none) {
+    .file-actions {
+        opacity: 1;
+    }
+}

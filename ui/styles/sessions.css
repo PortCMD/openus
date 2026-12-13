@@ -1,0 +1,45 @@
+.session-panel {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    top: 55px;
+    left: 5%;
+    width: 90%;
+    height: calc(100dvh - 70px);
+    overflow: hidden;
+    background: var(--surface);
+    border-radius: 15px;
+}
+.session-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px 15px;
+    color: #e4b7c1;
+    font-size: 12px;
+    border-bottom: 1px solid var(--border);
+}
+.session-notice .button {
+    flex-shrink: 0;
+}
+.terminal-container {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px;
+    background: var(--background);
+}
+.terminal-container .xterm {
+    height: 100%;
+}
+@media (max-width: 650px) {
+    .session-notice {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+    }
+    .terminal-container {
+        padding: 8px;
+    }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Openus
+Comment=SSH and SFTP client
+Exec=openus
+Icon=@OPENUS_DESKTOP_ICON@
+Terminal=false
+StartupWMClass=Openus
+Categories=Network;RemoteAccess;
