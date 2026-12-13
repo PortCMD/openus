@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.openus.Openus</id>
+  <name>Openus</name>
+  <summary>SSH terminals and SFTP file transfers</summary>
+  <summary xml:lang="ru">SSH-терминалы и передача файлов по SFTP</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Connect to SSH servers in tabs, save host profiles and transfer files using SFTP.</p>
+    <p>Passwords and private keys are stored in the desktop's Secret Service.</p>
+  </description>
+  <launchable type="desktop-id">com.openus.Openus.desktop</launchable>
+  <provides><binary>openus</binary></provides>
+  <categories><category>Network</category><category>RemoteAccess</category></categories>
+  <content_rating type="oars-1.1"/>
+</component>

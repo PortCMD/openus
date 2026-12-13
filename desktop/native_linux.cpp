@@ -2,6 +2,7 @@
 #include "paths.hpp"
 #include <gtk/gtk.h>
 #include <webkit2/webkit2.h>
+#include <vector>
 
 namespace openus {
 namespace {
@@ -14,15 +15,13 @@ bool allowed_url(const char *url, const std::string &origin) {
 }
 
 gboolean choose_download(WebKitDownload *download, const gchar *suggested, GtkWindow *parent) {
-    GtkWidget *dialog = gtk_file_chooser_dialog_new(
-        "Сохранить файл", parent, GTK_FILE_CHOOSER_ACTION_SAVE, "Отмена", GTK_RESPONSE_CANCEL,
-        "Сохранить", GTK_RESPONSE_ACCEPT, nullptr);
-    gtk_window_set_destroy_with_parent(GTK_WINDOW(dialog), TRUE);
+    auto *dialog = gtk_file_chooser_native_new(
+        "Сохранить файл", parent, GTK_FILE_CHOOSER_ACTION_SAVE, "Сохранить", "Отмена");
     gtk_file_chooser_set_do_overwrite_confirmation(GTK_FILE_CHOOSER(dialog), TRUE);
     gchar *basename = g_path_get_basename(suggested && *suggested ? suggested : "download");
     gtk_file_chooser_set_current_name(GTK_FILE_CHOOSER(dialog), basename);
     g_free(basename);
-    if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
         gchar *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
         gchar *destination = filename ? g_filename_to_uri(filename, nullptr, nullptr) : nullptr;
         if (destination)
@@ -35,13 +34,38 @@ gboolean choose_download(WebKitDownload *download, const gchar *suggested, GtkWi
         g_free(filename);
     } else
         webkit_download_cancel(download);
-    gtk_widget_destroy(dialog);
+    g_object_unref(dialog);
+    return TRUE;
+}
+
+gboolean choose_upload(WebKitWebView *, WebKitFileChooserRequest *request, GtkWindow *parent) {
+    auto *dialog = gtk_file_chooser_native_new(
+        "Выбрать файл", parent, GTK_FILE_CHOOSER_ACTION_OPEN, "Открыть", "Отмена");
+    gtk_file_chooser_set_select_multiple(GTK_FILE_CHOOSER(dialog),
+                                         webkit_file_chooser_request_get_select_multiple(request));
+    if (gtk_native_dialog_run(GTK_NATIVE_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
+        GSList *files = gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(dialog));
+        std::vector<const gchar *> filenames;
+        for (auto *file = files; file; file = file->next)
+            filenames.push_back(static_cast<const gchar *>(file->data));
+        if (!filenames.empty()) {
+            filenames.push_back(nullptr);
+            webkit_file_chooser_request_select_files(request, filenames.data());
+        } else
+            webkit_file_chooser_request_cancel(request);
+        g_slist_free_full(files, g_free);
+    } else
+        webkit_file_chooser_request_cancel(request);
+    g_object_unref(dialog);
     return TRUE;
 }
 } // namespace
 
 void prepare_native_application() {
-    g_set_prgname("openus");
+    const auto *app_id = g_getenv("FLATPAK_ID");
+    g_set_prgname(app_id ? app_id : "openus");
+    if (app_id)
+        gdk_set_program_class(app_id);
     g_set_application_name("Openus");
 }
 
@@ -49,10 +73,13 @@ void configure_native_window(void *native_window, void *browser, const std::stri
     auto *window = GTK_WINDOW(native_window);
     auto *webview = WEBKIT_WEB_VIEW(browser);
     gtk_window_set_position(window, GTK_WIN_POS_CENTER);
-    gtk_window_set_icon_name(window, "utilities-terminal");
+    const auto *app_id = g_getenv("FLATPAK_ID");
+    gtk_window_set_icon_name(window, app_id ? app_id : "utilities-terminal");
     const auto icon = app_icon_path();
     if (!icon.empty())
         gtk_window_set_icon_from_file(window, icon.c_str(), nullptr);
+    g_signal_connect_object(webview, "run-file-chooser", G_CALLBACK(choose_upload), window,
+                            static_cast<GConnectFlags>(0));
     auto *allowed_origin = new std::string(origin);
     auto policy = +[](WebKitWebView *, WebKitPolicyDecision *decision,
                       WebKitPolicyDecisionType type, gpointer data) -> gboolean {

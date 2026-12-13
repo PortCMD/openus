@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Openus
+Comment=SSH and SFTP client
+Comment[ru]=Клиент SSH и SFTP
+Exec=openus
+Icon=com.openus.Openus
+Terminal=false
+StartupNotify=true
+StartupWMClass=com.openus.Openus
+Categories=Network;RemoteAccess;
